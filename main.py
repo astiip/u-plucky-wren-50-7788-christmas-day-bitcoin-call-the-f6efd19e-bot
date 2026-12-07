@@ -32,6 +32,16 @@ GATE_MIN = 1
 GATE_MAX = 800
 
 
+def validate_entry(text: str) -> str | None:
+    if text != ENTRY:
+        return "gate failed: entry.txt differs from the entry"
+    if not GATE_MIN <= len(text) <= GATE_MAX:
+        return f"gate failed: {len(text)} chars outside 1-800"
+    if text.strip() == "":
+        return "gate failed: entry is only whitespace"
+    return None
+
+
 def run() -> int:
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
@@ -41,14 +51,9 @@ def run() -> int:
 
     with open(target, encoding="utf-8") as handle:
         written = handle.read()
-    if written != ENTRY:
-        print("gate failed: entry.txt differs from the entry", file=sys.stderr)
-        return 1
-    if not GATE_MIN <= len(written) <= GATE_MAX:
-        print(f"gate failed: {len(written)} chars outside 1-800", file=sys.stderr)
-        return 1
-    if written.strip() == "":
-        print("gate failed: entry is only whitespace", file=sys.stderr)
+    error = validate_entry(written)
+    if error is not None:
+        print(error, file=sys.stderr)
         return 1
     print(f"ok: entry.txt written ({len(written)} chars)")
     return 0
